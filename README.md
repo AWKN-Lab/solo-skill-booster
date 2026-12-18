@@ -19,9 +19,7 @@ SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实�
 
 ## 快速开始
 
-1. 将本仓库放入你的 `.trae/skills/` 目录
-2. 在SOLO中说：`用 solo-skill提分官 优化下我的 Skill`
-3. 获得完整提分报告
+请按 [快速上手](QUICKSTART.md) 安装整个目录，再选普通发布自检或参赛评审。仅跑脚本可以在包根执行 `python3 scripts/check_package_references.py`，检查必需文件；这不代表已在客户端运行。
 
 ## 三种评审模式
 
@@ -82,4 +80,4 @@ SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实�
 
 ## 许可证
 
-MIT License
+[MIT License](LICENSE)

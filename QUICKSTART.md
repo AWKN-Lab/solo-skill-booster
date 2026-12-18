@@ -4,11 +4,11 @@
 
 ### 第1步：安装
 
-将 `solo-skill 提分官` 文件夹复制到你的 `.claude/skills/` 目录。
+保留目录名 `solo-skill-booster`，连同 `references/`、`scripts/`、`templates/` 和 `LICENSE` 不拆散。TRAE SOLO 请按[官方安装说明](https://www.trae.ai/blog/trae_tutorial_0115)通过设置导入，并确认主文件旁的资源能被读取。未验证的客户端不承诺兼容。
 
 ### 第2步：评审
 
-在SOLO中说：
+安装并确认识别后，在 TRAE SOLO 说（普通发布检查不评参赛资格）：
 
 ```
 帮我评审一下这个Skill：/path/to/your-skill/
