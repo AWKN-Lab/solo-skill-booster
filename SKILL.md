@@ -1,9 +1,10 @@
 ---
 name: solo-skill-booster
 description: "SOLO技能创作赛提分官：5维25分评审+扣分证据+三档提分路线+专业安全扫描+发布门控，参赛发帖前先跑一遍"
-description_zh: "SOLO技能创作赛提分官"
-description_en: "SOLO Skill Score Booster"
-version: 3.2.0
+metadata:
+  description_zh: "SOLO技能创作赛提分官"
+  description_en: "SOLO Skill Score Booster"
+  version: "3.2.0"
 ---
 
 # SOLO Skill 提分官
