@@ -11,7 +11,6 @@
     1 = 有失败
 """
 
-import os
 import sys
 import subprocess
 from pathlib import Path
@@ -22,27 +21,11 @@ SKILL_DIR = SCRIPT_DIR.parent
 SAMPLES_DIR = SKILL_DIR / "samples"
 VALIDATE_SCRIPT = SKILL_DIR / "scripts" / "validate_skill.py"
 
-# 测试用例定义
+# 此校验器输出结构门禁与退出码，没有量化评分。
 TEST_CASES = [
-    {
-        "name": "good-skill 应该高分通过",
-        "path": SAMPLES_DIR / "good-skill",
-        "expected_pass": True,
-        "min_score": 19,
-    },
-    {
-        "name": "bad-skill 应该低分失败",
-        "path": SAMPLES_DIR / "bad-skill",
-        "expected_pass": False,
-        "max_score": 15,
-    },
-    {
-        "name": "sample-skill 应该中等评分",
-        "path": SAMPLES_DIR / "sample-skill",
-        "expected_pass": True,
-        "min_score": 15,
-        "max_score": 19,
-    },
+    {"name": "good-skill 没有阻断项", "path": SAMPLES_DIR / "good-skill", "expected_exit": 0},
+    {"name": "bad-skill 必须被阻断", "path": SAMPLES_DIR / "bad-skill", "expected_exit": 1},
+    {"name": "sample-skill 没有阻断项", "path": SAMPLES_DIR / "sample-skill", "expected_exit": 0},
 ]
 
 def run_test(test_case: dict) -> dict:
@@ -66,27 +49,13 @@ def run_test(test_case: dict) -> dict:
         cmd = [sys.executable, str(VALIDATE_SCRIPT), str(skill_path)]
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
         
-        # 解析输出中的分数（简化版，实际应解析JSON）
-        output = proc.stdout + proc.stderr
-        
-        # 检查退出码是否符合预期
-        if test_case.get("expected_pass"):
-            if proc.returncode != 0:
-                result["passed"] = False
-                result["message"] = f"预期通过但退出码={proc.returncode}"
+        expected = test_case["expected_exit"]
+        if proc.returncode != expected:
+            result["passed"] = False
+            result["message"] = f"预期退出码={expected}，实际={proc.returncode}"
         else:
-            if proc.returncode == 0:
-                result["passed"] = False
-                result["message"] = f"预期失败但退出码=0"
-        
-        # 检查分数范围（简化检查）
-        if "min_score" in test_case:
-            # 实际应解析输出中的分数，这里简化处理
-            pass
-        
-        if result["passed"]:
             result["message"] = "通过"
-            
+
     except subprocess.TimeoutExpired:
         result["passed"] = False
         result["message"] = "超时（>30秒）"
