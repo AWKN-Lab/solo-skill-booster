@@ -82,4 +82,4 @@ SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实�
 
 ## 许可证
 
-MIT License
+[MIT License](LICENSE)
