@@ -1,6 +1,6 @@
 # {skill_name} 提分报告
 
-> 由 SOLO Skill 提分官 生成 | {date}
+> Skill 评审与优化示例 | {date}
 
 ## 一屏总览
 

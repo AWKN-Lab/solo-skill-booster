@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""SOLO Skill 合规校验脚本 — 覆盖8类内容检查 + Shannon熵安全扫描 + 注入模式检测"""
+"""Skill 结构校验脚本 — 覆盖8类内容检查 + Shannon熵安全扫描 + 注入模式检测"""
 
+import ast
 import sys
 import os
 import re
@@ -94,6 +95,21 @@ def check_frontmatter(skill_dir):
     return errors
 
 
+def python_prompt_lines(source):
+    """Find direct Python calls that may wait for interactive input."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return None
+    return sorted(
+        node.lineno
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "input"
+    )
+
+
 def check_scripts(skill_dir):
     errors = []
     scripts_dir = os.path.join(skill_dir, "scripts")
@@ -108,7 +124,17 @@ def check_scripts(skill_dir):
             rel_path = os.path.relpath(fpath, skill_dir)
             with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
                 content = f.read()
-            has_input_call = bool(re.search(r'(?<![\'"\w])input\s*\(', content))
+            if fname.endswith(".py"):
+                prompt_lines = python_prompt_lines(content)
+                if prompt_lines is None:
+                    errors.append({
+                        "check": "Python 语法待核",
+                        "status": "WARN",
+                        "detail": f"{rel_path} 无法静态解析，请另验",
+                    })
+                has_input_call = bool(prompt_lines)
+            else:
+                has_input_call = bool(re.search(r'(?<![\'"\w])input\s*\(', content))
             if has_input_call:
                 errors.append({
                     "check": "脚本交互阻塞",
@@ -321,8 +347,22 @@ def check_ai_laziness(skill_dir):
     with open(skill_path, "r", encoding="utf-8") as f:
         content = f.read()
 
+    python_fences = re.finditer(
+        r"^```(?:python|py)[ \t]*\r?\n(.*?)^```[ \t]*$",
+        content, flags=re.MULTILINE | re.DOTALL | re.IGNORECASE,
+    )
+    for fence in python_fences:
+        prompt_lines = python_prompt_lines(fence.group(1))
+        if prompt_lines:
+            first_line = content.count("\n", 0, fence.start(1))
+            lines = ", ".join(str(first_line + n) for n in prompt_lines)
+            findings.append({
+                "check": "样例交互阻塞",
+                "status": "FAIL",
+                "detail": f"SKILL.md 第 {lines} 行的 Python 样例含需要交互的调用",
+            })
+
     lazy_patterns = [
-        (r"\binput\s*\(", "input()交互阻塞", "P0", "Agent运行时会卡死"),
         (r"TODO|FIXME|HACK|XXX", "TODO/FIXME残留", "P1", "未完成的占位符"),
         (r"placeholder|占位符|待补充|待完善", "占位符内容未替换", "P1", "AI生成的占位符未替换为真实内容"),
         (r"示例\d|example\d|sample\d", "示例编号未替换", "P2", "示例编号应替换为真实内容"),
@@ -370,11 +410,11 @@ def check_terminology_consistency(skill_dir):
         content = f.read()
 
     deprecated_terms = [
-        ("评审官", "提分官"),
-        ("裁判", "提分官"),
-        ("打分器", "提分官"),
-        ("检查器", "提分官"),
-        ("审核工具", "提分官"),
+        ("评审官", "评审与优化"),
+        ("裁判", "评审与优化"),
+        ("打分器", "评审与优化"),
+        ("检查器", "评审与优化"),
+        ("审核工具", "评审与优化"),
     ]
 
     for old_term, new_term in deprecated_terms:
@@ -416,7 +456,7 @@ def validate_skill(skill_dir):
     warn_count = sum(1 for e in all_errors if e["status"] == "WARN")
 
     print(f"\n{'='*60}")
-    print(f"SOLO Skill 合规校验: {skill_dir}")
+    print(f"Skill 结构校验: {skill_dir}")
     print(f"{'='*60}\n")
 
     if not all_errors:
