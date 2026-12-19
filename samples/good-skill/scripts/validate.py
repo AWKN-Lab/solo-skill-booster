@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Good Skill 校验脚本 — 演示完整Skill包应有的脚本质量"""
 
+import ast
 import sys
 import os
 import re
@@ -30,9 +31,14 @@ def validate_no_input_blocking(skill_dir):
         return True, "No scripts directory"
     for py_file in scripts_dir.glob("*.py"):
         content = py_file.read_text(encoding="utf-8")
-        if re.search(r"\binput\s*\(", content):
-            return False, f"{py_file.name} contains input()"
-    return True, "No input() blocking"
+        try:
+            tree = ast.parse(content, filename=str(py_file))
+        except SyntaxError as exc:
+            return False, f"{py_file.name}: invalid Python syntax at line {exc.lineno}"
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "input":
+                return False, f"{py_file.name} reads from interactive stdin"
+    return True, "No interactive stdin reads"
 
 
 def validate_no_hardcoded_secrets(skill_dir):
@@ -60,7 +66,7 @@ def main():
     skill_dir = sys.argv[1]
     checks = [
         ("Frontmatter", validate_frontmatter),
-        ("No input() blocking", validate_no_input_blocking),
+        ("No interactive stdin reads", validate_no_input_blocking),
         ("No hardcoded secrets", validate_no_hardcoded_secrets),
     ]
     all_pass = True
