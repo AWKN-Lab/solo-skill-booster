@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""SOLO Skill 合规校验脚本 — 覆盖8类内容检查 + Shannon熵安全扫描 + 注入模式检测"""
+"""Agent Skill 结构校验脚本 — 覆盖8类内容检查 + Shannon熵安全扫描 + 注入模式检测"""
 
 import sys
 import os
 import re
 import math
+import ast
 
 try:
     import yaml
@@ -94,6 +95,20 @@ def check_frontmatter(skill_dir):
     return errors
 
 
+def python_input_calls(content):
+    """Return real calls, rather than keywords mentioned in documentation strings."""
+    found = []
+    for node in ast.walk(ast.parse(content)):
+        if not isinstance(node, ast.Call):
+            continue
+        fn = node.func
+        if ((isinstance(fn, ast.Name) and fn.id == "input") or
+                (isinstance(fn, ast.Attribute) and fn.attr == "input" and
+                 isinstance(fn.value, ast.Name) and fn.value.id == "builtins")):
+            found.append(node.lineno)
+    return sorted(found)
+
+
 def check_scripts(skill_dir):
     errors = []
     scripts_dir = os.path.join(skill_dir, "scripts")
@@ -108,7 +123,15 @@ def check_scripts(skill_dir):
             rel_path = os.path.relpath(fpath, skill_dir)
             with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
                 content = f.read()
-            has_input_call = bool(re.search(r'(?<![\'"\w])input\s*\(', content))
+            if fname.endswith(".py"):
+                try:
+                    has_input_call = bool(python_input_calls(content))
+                except SyntaxError as exc:
+                    errors.append({"check": "Python语法", "status": "FAIL",
+                                   "detail": f"{rel_path}:{exc.lineno or '?'} 无法解析"})
+                    has_input_call = False
+            else:
+                has_input_call = bool(re.search(r'(?<![\'"\w])input\s*\(', content))
             if has_input_call:
                 errors.append({
                     "check": "脚本交互阻塞",
@@ -321,8 +344,16 @@ def check_ai_laziness(skill_dir):
     with open(skill_path, "r", encoding="utf-8") as f:
         content = f.read()
 
+    fence = r"^```(?:python|py)[ \t]*\n(.*?)^```[ \t]*$"
+    for snippet in re.findall(fence, content, re.IGNORECASE | re.MULTILINE | re.DOTALL):
+        try:
+            calls = python_input_calls(snippet)
+        except SyntaxError:
+            continue  # Documentation sometimes labels shell commands as Python.
+        if calls:
+            findings.append({"check": "示例交互阻塞", "status": "FAIL", "detail": "SKILL.md 的 Python 示例包含实际交互输入"})
+
     lazy_patterns = [
-        (r"\binput\s*\(", "input()交互阻塞", "P0", "Agent运行时会卡死"),
         (r"TODO|FIXME|HACK|XXX", "TODO/FIXME残留", "P1", "未完成的占位符"),
         (r"placeholder|占位符|待补充|待完善", "占位符内容未替换", "P1", "AI生成的占位符未替换为真实内容"),
         (r"示例\d|example\d|sample\d", "示例编号未替换", "P2", "示例编号应替换为真实内容"),
@@ -370,11 +401,11 @@ def check_terminology_consistency(skill_dir):
         content = f.read()
 
     deprecated_terms = [
-        ("评审官", "提分官"),
-        ("裁判", "提分官"),
-        ("打分器", "提分官"),
-        ("检查器", "提分官"),
-        ("审核工具", "提分官"),
+        ("评审官", "发布检查"),
+        ("裁判", "发布检查"),
+        ("打分器", "发布检查"),
+        ("检查器", "发布检查"),
+        ("审核工具", "发布检查"),
     ]
 
     for old_term, new_term in deprecated_terms:
@@ -416,7 +447,7 @@ def validate_skill(skill_dir):
     warn_count = sum(1 for e in all_errors if e["status"] == "WARN")
 
     print(f"\n{'='*60}")
-    print(f"SOLO Skill 合规校验: {skill_dir}")
+    print(f"Agent Skill 结构校验: {skill_dir}")
     print(f"{'='*60}\n")
 
     if not all_errors:
