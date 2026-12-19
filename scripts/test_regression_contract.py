@@ -7,6 +7,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from regression_test import run_test
+from check_package_references import missing_references
 
 
 class RegressionContractTest(TestCase):
@@ -27,3 +28,29 @@ class RegressionContractTest(TestCase):
             self.assertFalse(
                 run_test({"name": "blocked", "path": Path(path), "expected_exit": 1})["passed"]
             )
+
+
+class PackageReferenceContractTest(TestCase):
+    def test_reference_requires_readable_nonblank_text(self):
+        with TemporaryDirectory() as path:
+            root = Path(path)
+            target = root / "references" / "report.md"
+            target.parent.mkdir()
+            (root / "SKILL.md").write_text("`references/report.md`\n", encoding="utf-8")
+            self.assertEqual(missing_references(root), ["references/report.md"])
+            cases = [
+                (b"", ["references/report.md"]),
+                ("\ufeff \n\t".encode("utf-8"), ["references/report.md"]),
+                (b"\xff\xfe", ["references/report.md"]),
+                ("# 报告\n".encode("utf-8"), []),
+            ]
+            for payload, expected in cases:
+                with self.subTest(payload=payload):
+                    target.write_bytes(payload)
+                    self.assertEqual(missing_references(root), expected)
+
+    def test_blank_skill_cannot_return_package_pass(self):
+        with TemporaryDirectory() as path:
+            root = Path(path)
+            (root / "SKILL.md").write_text(" \n\t", encoding="utf-8")
+            self.assertEqual(missing_references(root), ["SKILL.md"])
