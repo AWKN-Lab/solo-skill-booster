@@ -54,3 +54,16 @@ class PackageReferenceContractTest(TestCase):
             root = Path(path)
             (root / "SKILL.md").write_text(" \n\t", encoding="utf-8")
             self.assertEqual(missing_references(root), ["SKILL.md"])
+
+    def test_late_invalid_bytes_reject_entire_document(self):
+        with TemporaryDirectory() as path:
+            root = Path(path)
+            skill = root / "SKILL.md"
+            target = root / "references" / "report.md"
+            target.parent.mkdir()
+            skill.write_text("`references/report.md`\n", encoding="utf-8")
+            target.write_bytes(b"# Report\n" + b" " * 20000 + b"\xff")
+            self.assertEqual(missing_references(root), ["references/report.md"])
+            target.write_text("# Report\n", encoding="utf-8")
+            skill.write_bytes(skill.read_bytes() + b" " * 20000 + b"\xff")
+            self.assertEqual(missing_references(root), ["SKILL.md"])
