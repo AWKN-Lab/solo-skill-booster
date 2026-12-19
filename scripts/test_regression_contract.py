@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from regression_test import run_test
 from check_package_references import missing_references
+from validate_skill import python_input_calls
 
 
 class RegressionContractTest(TestCase):
@@ -67,3 +68,14 @@ class PackageReferenceContractTest(TestCase):
             target.write_text("# Report\n", encoding="utf-8")
             skill.write_bytes(skill.read_bytes() + b" " * 20000 + b"\xff")
             self.assertEqual(missing_references(root), ["SKILL.md"])
+
+class InteractiveCallTests(TestCase):
+    def test_literal_examples_are_not_execution(self):
+        self.assertEqual(python_input_calls('# input()\npattern = "input("'), [])
+
+    def test_real_interactive_calls_remain_detected(self):
+        self.assertEqual(python_input_calls('input("prompt")\nbuiltins.input()'), [1, 2])
+
+    def test_invalid_python_is_not_reported_safe(self):
+        with self.assertRaises(SyntaxError):
+            python_input_calls("if :")

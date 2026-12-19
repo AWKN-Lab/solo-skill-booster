@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-回归测试脚本 — SOLO Skill 提分官
+回归测试脚本 — Skill 商用优化师
 每次修改后自动跑样例验证，确保核心功能不退化
 
 用法：
@@ -67,7 +67,7 @@ def run_test(test_case: dict) -> dict:
 
 def main():
     print("=" * 60)
-    print("SOLO Skill 提分官 — 回归测试")
+    print("Skill 商用优化师 — 回归测试")
     print("=" * 60)
     print()
     
