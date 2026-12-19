@@ -1,5 +1,6 @@
 ---
 name: solo-skill-booster
+license: MIT
 description: "复核已有 Agent Skill：五维评审、证据定位、三档改进与修后复测，适用于团队迭代、客户交付、ClawHunt 商用发布检查和 SOLO 参赛。"
 description_zh: "SOLO Skill 提分官：评审、改进与商用发布检查"
 description_en: "SOLO Skill Score Booster"

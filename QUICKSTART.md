@@ -4,11 +4,11 @@
 
 ### 第1步：安装
 
-将 `solo-skill 提分官` 文件夹复制到你的 `.claude/skills/` 目录。
+解压后保留 `solo-skill-booster` 整个文件夹，并通过你所用客户端的技能入口导入。打开目录应能找到 `SKILL.md`、`LICENSE` 和 `references/`。
 
 ### 第2步：评审
 
-在SOLO中说：
+在支持 Agent Skills 的客户端中说：
 
 ```
 帮我评审一下这个Skill：/path/to/your-skill/
@@ -31,8 +31,8 @@
 | 样例 | 怎么触发 | 预期结果 |
 |------|----------|----------|
 | 新手样例 | `评审 samples/sample-skill/` | 中等评分，有P1问题 |
-| 高分样例 | `评审 samples/good-skill/` | 高评分(19+)，PASS |
-| 扣分样例 | `评审 samples/bad-skill/` | 低评分(<15)，FAIL，多P0 |
+| 高分样例 | `评审 samples/good-skill/` | 结构检查通过；评分以实际评审为准 |
+| 扣分样例 | `评审 samples/bad-skill/` | 结构检查会拦截；可用来了解问题证据 |
 
 ## 报告解读
 
@@ -54,7 +54,7 @@
 
 ### 发布门控
 
-- **PASS** → 直接发
+- **PASS** → 本地质量检查通过；商用发布还需核许可和平台状态
 - **CONDITIONAL** → 修完P0再发
 - **FAIL** → 大改后再评审
 

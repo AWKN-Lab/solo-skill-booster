@@ -1,12 +1,10 @@
 # SOLO Skill 提分官
 
-> 对齐官方投稿关注点，新增"自进化力"评分；一份报告告诉你哪里扣分、怎么补分、能不能发布。
+看懂一个 Agent Skill 哪里用不起来、先改什么、修完怎么验证。
 
 ## 这是什么
 
-SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实用性/创新性/完成度/易用体验），在此基础上新增第5维度——**自进化力**，帮你从"能跑"升级到"能获奖"。
-
-不是裁判，只判对错。是教练，帮你变强。
+适用于已有技能的团队评审、客户交付和 ClawHunt 商用准备。输入一个技能目录，拿到五维评审、可定位的证据、三档改进路线和复测清单。
 
 ## 核心能力
 
@@ -19,9 +17,9 @@ SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实�
 
 ## 快速开始
 
-1. 将本仓库放入你的 `.trae/skills/` 目录
-2. 在SOLO中说：`用 solo-skill提分官 优化下我的 Skill`
-3. 获得完整提分报告
+1. 解压后保留 `solo-skill-booster` 这一整个目录，确认能看到 `SKILL.md` 和 `LICENSE`。
+2. 按所用客户端的技能导入方式添加该目录，请它「评审我现有的 Skill 并列出优先修改项」。
+3. 需要 ClawHunt 商用时说清发布目标，按[商用发布检查](references/clawhunt-commercial.md)准备材料和复测。
 
 ## 三种评审模式
 
@@ -47,9 +45,9 @@ SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实�
 
 | 等级 | 条件 | 建议 |
 |------|------|------|
-| **PASS** | 总分≥19 + 无P0 + 安全通过 | 可以发布，冲击奖项 |
-| **CONDITIONAL** | 总分15-18，或1个P0 | 修完P0再发 |
-| **FAIL** | 总分<15，或P0≥2 | 大改后再评审 |
+| **PASS** | 总分≥19 + 无P0 + 安全通过 | 可进入目标渠道的发布检查 |
+| **CONDITIONAL** | 总分15-18，或1个P0 | 修完阻断项并复测 |
+| **FAIL** | 总分<15，或P0≥2 | 修订后再评审 |
 
 **安全红线**：硬编码敏感信息（API Key/密码/Token）= 直接FAIL
 
@@ -58,9 +56,11 @@ SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实�
 ```
 ├── SKILL.md                    # 主控文件
 ├── README.md                   # 本文件
+├── LICENSE                     # 独立 MIT 许可
 ├── QUICKSTART.md               # 快速上手
 ├── references/
 │   ├── scoring-rubric.md       # 5维度评分标准
+│   ├── clawhunt-commercial.md  # 商用发布检查
 │   ├── input-checker.md        # 8类内容检查
 │   ├── evidence-format.md      # 扣分证据格式
 │   ├── boost-routes.md         # 三档提分方案
@@ -70,7 +70,8 @@ SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实�
 │   └── visual-style-guide.md   # 可视化样式
 ├── scripts/
 │   ├── validate_skill.py       # 合规校验
-│   └── scan_security.py        # 安全扫描
+│   ├── scan_security.py        # 安全扫描
+│   └── verify_delivery_zip.py  # 交付 ZIP 复核
 ├── templates/
 │   └── visual-report.html      # 可视化报告模板
 └── samples/
@@ -80,6 +81,12 @@ SOLO技能创作赛参赛者的提分伙伴。对齐官方投稿关注点（实�
     └── tool-skill/             # 工具型样例
 ```
 
+## 交付 ZIP
+
+解压后只有 `solo-skill-booster/` 一层。对照独立的审定目录，用 `python3 scripts/verify_delivery_zip.py 已审目录 交付.zip --top solo-skill-booster` 核对包内文件。仓库里的具名历史评审样例不随包发送；通用可视报告的下载功能依赖联网加载第三方库，核心文本和命令行检查不依赖它。
+
 ## 许可证
 
-MIT License
+[MIT License](LICENSE) · 剑锋传奇（AWKN-Lab）
+
+许可适用于本技能的自有代码和文档，不自动转授文档指向的外部项目、页面、品牌或素材权利。
