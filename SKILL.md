@@ -1,6 +1,6 @@
 ---
 name: solo-skill-booster
-description: "评审和优化已有 Agent Skill。需要五维评分、逐条找证据、确定修改优先级、用同一任务复测，或准备 ClawHunt 商用发布时使用。"
+description: "评审和优化已有 Agent Skill。需要五维评分、逐条找证据、确定修改优先级、用同一任务复测，或核对 ClawHunt 上架与任务交付材料时使用。"
 license: MIT
 metadata:
   description_zh: "评审和优化已有 Skill，给出改进路线和复测结果。"
@@ -15,7 +15,7 @@ metadata:
 ## 使用场景
 
 - **日常评审与交付**：针对一个现有 Skill 做评审、改进和版本复测。
-- **ClawHunt 商用**：用户明确要在 ClawHunt 发布或更新时，完成同一份质量评审后，按需加载 [ClawHunt 商用发布检查](references/clawhunt-commercial.md)。区分下载型内容、单买家定制和可调用服务；把许可、材料、定价状态和平台审核单独记录。写材料和验包不授权线上操作。
+- **ClawHunt 商用**：用户要在 ClawHunt 上架、更新、接单评估或核查交付时，加载 [ClawHunt 商用流程](references/clawhunt-commercial.md)，继续用原有评审、整改和复测方法。可复用内容走 Store，单买家定制走任务市场，可调用服务先核入口和资格。订单以买家原文和验收标准为准；AwwO 计划只作首轮参考。评审和备料不授权线上操作。
 - **边界**：提供诊断、修改建议、复测和报告。评审不会自行改写输入 Skill，不替代客户验收或平台审核。
 
 ## 输入与模式
