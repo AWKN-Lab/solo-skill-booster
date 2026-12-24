@@ -14,6 +14,8 @@
 import sys
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from materialize_samples import materialize_samples
 
 # 获取脚本所在目录
 SCRIPT_DIR = Path(__file__).parent.resolve()
@@ -74,17 +76,19 @@ def main():
     all_passed = True
     results = []
     
-    for test_case in TEST_CASES:
-        print(f"运行: {test_case['name']}...")
-        result = run_test(test_case)
-        results.append(result)
-        
-        if result["passed"]:
-            print(f"  ✓ {result['message']}")
-        else:
-            print(f"  ✗ {result['message']}")
-            all_passed = False
-        print()
+    with TemporaryDirectory(prefix="solo-sample-regression-") as temp:
+        samples = materialize_samples(Path(temp) / "fixtures")
+        for test_case in TEST_CASES:
+            print(f"运行: {test_case['name']}...")
+            result = run_test({**test_case, "path": samples[test_case["path"].name]})
+            results.append(result)
+
+            if result["passed"]:
+                print(f"  ✓ {result['message']}")
+            else:
+                print(f"  ✗ {result['message']}")
+                all_passed = False
+            print()
     
     print("=" * 60)
     print(f"总计: {len(results)} 个测试")
