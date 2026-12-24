@@ -20,7 +20,8 @@
 
 1. 解压后保留 `solo-skill-booster` 这一整个目录，确认能看到 `SKILL.md` 和 `LICENSE`。
 2. 按所用客户端的技能导入方式添加该目录，请它「评审我现有的 Skill 并列出优先修改项」。
-3. 需要 ClawHunt 商用时说清发布目标，按[商用发布检查](references/clawhunt-commercial.md)准备材料和复测。
+3. 客户端列表应只新增 `solo-skill-booster`。如需练习，运行 `python3 scripts/materialize_samples.py`，按其输出的独立临时样例目录评审；勿把练习样例导入技能发现目录。
+4. 需要 ClawHunt 商用时说清发布目标，按[商用发布检查](references/clawhunt-commercial.md)准备材料和复测。
 
 ## 三种评审模式
 
@@ -66,7 +67,8 @@
 ├── scripts/
 │   ├── validate_skill.py       # 合规校验
 │   ├── scan_security.py        # 安全扫描
-│   └── verify_delivery_zip.py  # 交付 ZIP 复核
+│   ├── verify_delivery_zip.py  # 交付 ZIP 复核
+│   └── materialize_samples.py  # 新建独立临时练习目录
 ├── templates/
 │   └── visual-report.html      # 可视化报告模板
 └── samples/
@@ -78,7 +80,7 @@
 
 ## 交付 ZIP
 
-解压后只有 `solo-skill-booster/` 一层。对照独立的审定目录，用 `python3 scripts/verify_delivery_zip.py 已审目录 交付.zip --top solo-skill-booster` 核对包内文件。仓库里的具名历史评审样例不随包发送；通用可视报告可离线打开或打印为 PDF。
+解压后只有 `solo-skill-booster/` 一层，且仅根目录有 `SKILL.md`。样例入口以 `SKILL.fixture.md` 存储，防止递归发现客户端误注册四个样例。对照独立的审定目录，用 `python3 scripts/verify_delivery_zip.py 已审目录 交付.zip --top solo-skill-booster` 核对包内文件。仓库里的具名历史评审样例不随包发送；通用可视报告可离线打开或打印为 PDF。
 
 ## 许可证
 

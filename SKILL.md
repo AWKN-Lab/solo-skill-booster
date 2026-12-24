@@ -5,7 +5,7 @@ license: MIT
 metadata:
   description_zh: "评审和优化已有 Skill，给出改进路线和复测结果。"
   description_en: "Review and improve an existing Agent Skill with evidence, prioritized changes, and repeatable retests."
-  version: "3.3.0"
+  version: "3.3.1"
 ---
 
 # Skill 评审与优化
@@ -52,4 +52,4 @@ metadata:
 
 ## 使用示例
 
-`samples/sample-skill/` 用于练习定位问题；`samples/good-skill/` 用于正常结构对照；`samples/bad-skill/` 用于阻断对照；`samples/tool-skill/` 用于工具型参考。样例的结构检查与退出码不等于五维评分。人工触发用例见 [测试表](samples/trigger-tests.md)。
+随包四个样例使用 `SKILL.fixture.md` 保存，避免客户端把练习题当成可调用技能。运行 `python3 scripts/materialize_samples.py` 在独立临时目录还原，按输出路径评审：sample-skill（定位问题）、good-skill（正常对照）、bad-skill（阻断对照）、tool-skill（工具型参考）。不要导入练习目录或运行其脚本；样例检查退出码不等于五维评分。人工触发用例见 [测试表](samples/trigger-tests.md)。
