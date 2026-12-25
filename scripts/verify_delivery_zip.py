@@ -89,7 +89,7 @@ class Hold(Exception):
     """The candidate cannot be delivered based on the supplied evidence."""
 
 
-def verify(folder, zip_path, top=None):
+def verify(folder, zip_path, top=None, *, single_skill=False):
     if top is not None and len(name_parts(top)) != 1:
         raise ValueError("--top 必须是一个外层目录名")
     if not zip_path.is_file() or zip_path.is_symlink():
@@ -112,6 +112,12 @@ def verify(folder, zip_path, top=None):
                         if same_bytes(left, right):
                             continue
                 problems.append(f"ZIP 文件与审定目录不同：{name}")
+            if single_skill:
+                # Both sides must agree already. Check both to locate unreviewed
+                # entries too; compare basenames conservatively across platforms.
+                for name in sorted(files.keys() | packed.keys()):
+                    if name != "SKILL.md" and name.rsplit("/", 1)[-1].lower() == "skill.md":
+                        problems.append(f"单技能包多出入口：{name}")
             if problems:
                 raise Hold("\n".join(problems))
         stream.seek(0)
@@ -126,9 +132,10 @@ def main(argv=None):
     parser.add_argument("reviewed", type=Path, help="独立审定、内容冻结的交付目录")
     parser.add_argument("zip", type=Path, help="拟交付 ZIP")
     parser.add_argument("--top", help="ZIP 若额外套一层目录，填写其准确目录名")
+    parser.add_argument("--single-skill", action="store_true", help="另核全包只有根 SKILL.md 入口")
     args = parser.parse_args(argv)
     try:
-        count, digest = verify(args.reviewed, args.zip, args.top)
+        count, digest = verify(args.reviewed, args.zip, args.top, single_skill=args.single_skill)
     except Hold as exc:
         print(f"HOLD\n{exc}", file=sys.stderr)
         return 1
@@ -136,6 +143,8 @@ def main(argv=None):
         print(f"未验证：{exc}", file=sys.stderr)
         return 2
     print(f"文件一致：{count} 个。仅证明相对于审定目录的文件一致性。")
+    if args.single_skill:
+        print("单技能入口：仅根 SKILL.md")
     print(f"ZIP SHA-256：{digest}")
     return 0
 
