@@ -80,7 +80,7 @@
 
 ## 交付 ZIP
 
-解压后只有 `solo-skill-booster/` 一层，且仅根目录有 `SKILL.md`。样例入口以 `SKILL.fixture.md` 存储，防止递归发现客户端误注册四个样例。对照独立的审定目录，用 `python3 scripts/verify_delivery_zip.py 已审目录 交付.zip --top solo-skill-booster` 核对包内文件。仓库里的具名历史评审样例不随包发送；通用可视报告可离线打开或打印为 PDF。
+解压后只有 `solo-skill-booster/` 一层，且仅根目录有 `SKILL.md`。样例入口以 `SKILL.fixture.md` 存储，防止递归发现客户端误注册四个样例。对照独立的审定目录，用 `python3 scripts/verify_delivery_zip.py 已审目录 交付.zip --top solo-skill-booster --single-skill` 核对包内文件与唯一入口。仓库里的具名历史评审样例不随包发送；通用可视报告可离线打开或打印为 PDF。
 
 ## 许可证
 

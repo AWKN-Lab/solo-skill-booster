@@ -115,6 +115,48 @@ class DeliveryZipTest(unittest.TestCase):
         self.assertIn("未验证", result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def add_reviewed(self, name, data=b"# Practice only"):
+        path = self.folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        return {**FIXTURE, name: data}
+
+    def test_matching_nested_skill_is_byte_equal_but_not_single(self):
+        name = "samples/other/SKILL.md"
+        self.zip(self.add_reviewed(name))
+        self.assertEqual(self.run_check().returncode, 0)
+        result = self.run_check("--single-skill")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(name, result.stderr)
+        self.assertNotIn("ZIP SHA-256", result.stdout)
+
+    def test_wrapped_fixtures_and_guides_are_not_skill_entries(self):
+        name = "samples/practice/SKILL.fixture.md"
+        self.zip(self.add_reviewed(name), top="kit/")
+        result = self.run_check("--top", "kit", "--single-skill")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("单技能入口", result.stdout)
+        self.assertIn(sha256(self.archive.read_bytes()).hexdigest(), result.stdout)
+
+    def test_case_variant_entry_is_flagged_only_in_single_mode(self):
+        name = "examples/skill.MD"
+        self.zip(self.add_reviewed(name))
+        self.assertEqual(self.run_check().returncode, 0)
+        result = self.run_check("--single-skill")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(name, result.stderr)
+
+    def test_single_mode_still_checks_bytes_and_required_root(self):
+        self.zip(dict(FIXTURE, LICENSE=b"changed"))
+        result = self.run_check("--single-skill")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("不同：LICENSE", result.stderr)
+        (self.folder / "SKILL.md").unlink()
+        self.zip({n: b for n, b in FIXTURE.items() if n != "SKILL.md"})
+        result = self.run_check("--single-skill")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("缺少非空 SKILL.md", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

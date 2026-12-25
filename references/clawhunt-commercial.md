@@ -20,12 +20,14 @@
 
 先从已审版本保留一个干净的交付目录，内含非空 `SKILL.md`、独立 `LICENSE` 和实际随包文件。不要用拟交付 ZIP 本身解压出来的目录作对照。从本技能目录运行 [ZIP 复核脚本](../scripts/verify_delivery_zip.py)：
 
-    python3 scripts/verify_delivery_zip.py "/path/to/reviewed-skill" "/path/to/delivery.zip"
+    python3 scripts/verify_delivery_zip.py "/path/to/reviewed-skill" "/path/to/delivery.zip" --single-skill
+
+单技能交付请保留 `--single-skill`：任一其他同名入口（含大小写变体）即 HOLD，并列出相对路径。练习用的 `SKILL.fixture.md` 可保留。该项只查文件名，不证明宿主能加载或触发技能；多技能包仅需字节比对时，去掉这个参数。
 
 若 ZIP 额外套了唯一一层目录，加 `--top solo-skill-booster`，参数填实际目录名。使用 Python 3 标准库；ZIP 和审定目录各限 64 MiB。脚本只读普通文件，比较文件列表与内容；忽略空目录及时间等元数据，不解包、不运行其中内容。运行期间不要改动两份输入。
 
 - 0：文件一致。回执记录已审版本、文件数和这份 ZIP 的 SHA-256；换包或改文件后重跑。此结果不证明授权成立、客户端可用或平台已审核。
-- 1：有已知差异或缺必要文件。按输出补齐或重打包，再跑同一份审定目录。
+- 1：有已知差异、缺必要文件，或单技能模式发现额外入口。按输出补齐或重打包，再跑同一份审定目录。
 - 2：未验证。输入读不了或格式不支持；排除原因后复测。结论不能写“已验”。
 
 ## 3. 检查平台实况，再确定可做的下一步
